@@ -1,0 +1,33 @@
+name: Build CupPush 228 APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Extract project
+        run: |
+          unzip -q CupPush_228_Android_Project_v0_8.zip
+
+      - name: Build APK
+        working-directory: CupPush228_Android_Project
+        run: gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CupPush-228-debug-apk
+          path: CupPush228_Android_Project/app/build/outputs/apk/debug/app-debug.apk
