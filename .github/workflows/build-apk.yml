@@ -22,13 +22,18 @@ jobs:
         run: |
           unzip -q CupPush_228_Android_Project_v0_9.zip
 
-            - name: Find Gradle project
+      - name: Find Gradle project
         run: |
-          find . -name settings.gradle -o -name settings.gradle.kts
+          find . \( -name settings.gradle -o -name settings.gradle.kts \) -print
 
       - name: Build APK
         run: |
-          PROJECT_DIR=$(dirname "$(find . -name settings.gradle -o -name settings.gradle.kts | head -n 1)")
+          SETTINGS=$(find . \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)
+          if [ -z "$SETTINGS" ]; then
+            echo "Gradle settings file not found"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SETTINGS")
           cd "$PROJECT_DIR"
           gradle --no-daemon assembleDebug
 
@@ -37,9 +42,3 @@ jobs:
         with:
           name: CupPush-228-debug-apk
           path: "**/app/build/outputs/apk/debug/app-debug.apk"
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: CupPush-228-debug-apk
-          path: CupPush228_Android_Project/app/build/outputs/apk/debug/app-debug.apk
