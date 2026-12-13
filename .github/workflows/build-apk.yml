@@ -20,7 +20,7 @@ jobs:
 
       - name: Extract project
         run: |
-          unzip -q CupPush_228_Android_Project_v0_8.zip
+          unzip -q CupPush_228_Android_Project_v0_9.zip
 
       - name: Build APK
         working-directory: CupPush228_Android_Project
