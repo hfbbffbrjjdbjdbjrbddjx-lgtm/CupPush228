@@ -22,9 +22,21 @@ jobs:
         run: |
           unzip -q CupPush_228_Android_Project_v0_9.zip
 
+            - name: Find Gradle project
+        run: |
+          find . -name settings.gradle -o -name settings.gradle.kts
+
       - name: Build APK
-        working-directory: CupPush228_Android_Project
-        run: gradle --no-daemon assembleDebug
+        run: |
+          PROJECT_DIR=$(dirname "$(find . -name settings.gradle -o -name settings.gradle.kts | head -n 1)")
+          cd "$PROJECT_DIR"
+          gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CupPush-228-debug-apk
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
